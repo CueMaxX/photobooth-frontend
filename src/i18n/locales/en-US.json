@@ -208,5 +208,11 @@
   "payment_overlay_cancelled_title": "Payment cancelled",
   "payment_overlay_error_auto_cancel": "Automatic cancel in {seconds}s",
   "payment_overlay_btn_cancel": "Cancel",
-  "payment_overlay_btn_retry": "Retry"
+  "payment_overlay_btn_retry": "Retry",
+  "extra_copies_title": "Print more copies?",
+  "extra_copies_btn_pay_print": "Pay & Print",
+  "extra_copies_btn_no_thanks": "No thanks – done!",
+  "extra_copies_auto_close": "Auto-close in {seconds}s",
+  "extra_copies_price_label": "Total price",
+  "extra_copies_count_label": "Copies"
 }
