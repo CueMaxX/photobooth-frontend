@@ -270,13 +270,7 @@ const onPaymentSuccess = () => {
   }
 }
 
-const onPaymentSuccess = () => {
-  const ctx = paymentStore.pendingContext
-  if (ctx) {
-    // Payment confirmed – now trigger the actual action
-    remoteProcedureCall(`/api/${ctx.action}/${ctx.configIndex}`)
-  }
-}
+
 const stopRecordingVideo = () => {
   remoteProcedureCall('/api/processing/next')
 }
