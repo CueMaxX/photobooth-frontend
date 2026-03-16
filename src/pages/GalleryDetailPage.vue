@@ -114,7 +114,7 @@ import ExtraCopiesOverlay from '../components/ExtraCopiesOverlay.vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { type ShareSchema } from '../components/ShareTriggerButtons.vue'
-import { remoteProcedureCall, _fetch } from '../util/fetch_api.js'
+import { _fetch } from '../util/fetch_api.js'
 import { watchDebounced } from '@vueuse/core'
 import { default as MediaItemPreviewViewer } from '../components/MediaItemPreviewViewer.vue'
 
