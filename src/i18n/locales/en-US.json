@@ -201,5 +201,12 @@
       "paragraph1": "✅️ You made it! At this point you can check the calibration result. Click the capture button to trigger the camera array and compile an animated image.",
       "paragraph2": "If your image looks good, you can continue setup the actions in the configuration. Otherwise you might want to start over."
     }
-  }
+  },
+  "payment_overlay_pending_title": "Please tap your card or phone on the terminal",
+  "payment_overlay_success_title": "Payment successful!",
+  "payment_overlay_error_title": "Payment failed",
+  "payment_overlay_cancelled_title": "Payment cancelled",
+  "payment_overlay_error_auto_cancel": "Automatic cancel in {seconds}s",
+  "payment_overlay_btn_cancel": "Cancel",
+  "payment_overlay_btn_retry": "Retry"
 }

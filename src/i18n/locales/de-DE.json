@@ -201,5 +201,12 @@
       "paragraph1": "✅️ Du hast es geschafft! Jetzt kannst du das Ergebnis der Kalibrierung überprüfen. Klicke auf die Schaltfläche \"Aufnehmen\", um die Kameraanordnung auszulösen und ein animiertes Bild zu erstellen.",
       "paragraph2": "Wenn Ihr Bild gut aussieht, können Sie mit dem Einrichten der Aktionen in der Konfiguration fortfahren. Andernfalls möchten Sie vielleicht neu beginnen."
     }
-  }
+  },
+  "payment_overlay_pending_title": "Bitte Karte oder Handy an das Terminal halten",
+  "payment_overlay_success_title": "Zahlung erfolgreich!",
+  "payment_overlay_error_title": "Zahlung fehlgeschlagen",
+  "payment_overlay_cancelled_title": "Zahlung abgebrochen",
+  "payment_overlay_error_auto_cancel": "Automatischer Abbruch in {seconds}s",
+  "payment_overlay_btn_cancel": "Abbrechen",
+  "payment_overlay_btn_retry": "Erneut versuchen"
 }
