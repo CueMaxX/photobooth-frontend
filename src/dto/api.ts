@@ -182,6 +182,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/payment/initiate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api Payment Initiate
+         * @description Start a payment. Runs asynchronously – status updates are sent via SSE (PaymentState).
+         */
+        post: operations["api_payment_initiate_api_payment_initiate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payment/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api Payment Cancel
+         * @description Cancel the currently active payment.
+         */
+        post: operations["api_payment_cancel_api_payment_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payment/extra-copies-price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api Extra Copies Price
+         * @description Calculate the price for extra copies (used by frontend for live price display).
+         */
+        post: operations["api_extra_copies_price_api_payment_extra_copies_price_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/processing/approval/{capture_id}": {
         parameters: {
             query?: never;
@@ -606,6 +666,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/enumerate/rclone_remotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Get Rclone Remotes */
+        get: operations["api_get_rclone_remotes_api_admin_enumerate_rclone_remotes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/files/list/{dir}": {
         parameters: {
             query?: never;
@@ -940,6 +1017,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Index
+         * @description Serve index.html with forced revalidation (ETag checked every time).
+         */
+        get: operations["index__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/userdata/{filepath}": {
         parameters: {
             query?: never;
@@ -972,6 +1069,18 @@ export interface components {
              * @default default action
              */
             name: string;
+            /**
+             * Price
+             * @description Price for this action in the configured currency (e.g. 3.00 for 3 EUR). Set to 0 for free actions.
+             * @default 0
+             */
+            price: number;
+            /**
+             * Product Name
+             * @description Product/service name sent to the SumUp terminal (e.g. 'Fotobox - Einzelfoto'). If empty, the action name is used as fallback.
+             * @default
+             */
+            product_name: string;
             jobcontrol: components["schemas"]["MultiImageJobControl"];
             processing: components["schemas"]["AnimationProcessing"];
             trigger: components["schemas"]["Trigger"];
@@ -1042,8 +1151,9 @@ export interface components {
              *             "countdown_capture": 2
              *           },
              *           "name": "default action",
+             *           "price": 0,
              *           "processing": {
-             *             "fill_background_color": "blue",
+             *             "fill_background_color": "#2d68c4",
              *             "fill_background_enable": false,
              *             "image_filter": "original",
              *             "img_background_enable": true,
@@ -1064,6 +1174,7 @@ export interface components {
              *             ],
              *             "texts_enable": true
              *           },
+             *           "product_name": "",
              *           "trigger": {
              *             "gpio_trigger": {
              *               "pin": "27",
@@ -1092,8 +1203,9 @@ export interface components {
              *             "show_individual_captures_in_gallery": true
              *           },
              *           "name": "default action",
+             *           "price": 0,
              *           "processing": {
-             *             "canvas_fill_background_color": "green",
+             *             "canvas_fill_background_color": "#2e6f40",
              *             "canvas_fill_background_enable": false,
              *             "canvas_height": 1280,
              *             "canvas_img_background_enable": false,
@@ -1123,6 +1235,7 @@ export interface components {
              *                 "image_filter": "FilterPilgram2.earlybird",
              *                 "pos_x": 160,
              *                 "pos_y": 220,
+             *                 "pos_z": 0,
              *                 "rotate": 0,
              *                 "width": 510
              *               },
@@ -1132,6 +1245,7 @@ export interface components {
              *                 "image_filter": "original",
              *                 "pos_x": 705,
              *                 "pos_y": 66,
+             *                 "pos_z": 0,
              *                 "predefined_image": "userdata/demoassets/predefined_images/photobooth-collage-predefined-image.png",
              *                 "rotate": 0,
              *                 "width": 510
@@ -1142,11 +1256,13 @@ export interface components {
              *                 "image_filter": "FilterPilgram2.reyes",
              *                 "pos_x": 1245,
              *                 "pos_y": 220,
+             *                 "pos_z": 0,
              *                 "rotate": 0,
              *                 "width": 510
              *               }
              *             ]
              *           },
+             *           "product_name": "",
              *           "trigger": {
              *             "gpio_trigger": {
              *               "pin": "22",
@@ -1175,6 +1291,7 @@ export interface components {
              *             "show_individual_captures_in_gallery": false
              *           },
              *           "name": "default action",
+             *           "price": 0,
              *           "processing": {
              *             "canvas_height": 900,
              *             "canvas_width": 1500,
@@ -1202,6 +1319,7 @@ export interface components {
              *               }
              *             ]
              *           },
+             *           "product_name": "",
              *           "trigger": {
              *             "gpio_trigger": {
              *               "pin": "24",
@@ -1226,12 +1344,14 @@ export interface components {
              *             "countdown_capture": 2
              *           },
              *           "name": "default action",
+             *           "price": 0,
              *           "processing": {
              *             "boomerang": true,
              *             "boomerang_speed": 2,
              *             "video_duration": 5,
              *             "video_framerate": 15
              *           },
+             *           "product_name": "",
              *           "trigger": {
              *             "gpio_trigger": {
              *               "pin": "25",
@@ -1257,10 +1377,12 @@ export interface components {
              *             "show_individual_captures_in_gallery": false
              *           },
              *           "name": "default action",
+             *           "price": 0,
              *           "processing": {
              *             "duration": 125,
              *             "image_filter": "original"
              *           },
+             *           "product_name": "",
              *           "trigger": {
              *             "gpio_trigger": {
              *               "pin": "12",
@@ -1291,6 +1413,7 @@ export interface components {
              *           "name": "Printing",
              *           "processing": {
              *             "ask_user_for_parameter_input": false,
+             *             "check_if_printer_is_idle": false,
              *             "max_shares": 0,
              *             "parameters": [
              *               {
@@ -1305,8 +1428,9 @@ export interface components {
              *             "parameters_dialog_action_icon": "print",
              *             "parameters_dialog_action_label": "GO",
              *             "parameters_dialog_caption": "Make your choice!",
+             *             "printer_name": "PDF",
              *             "share_blocked_time": 3,
-             *             "share_command": "echo {filename} media_type={media_type} action_config_name={action_config_name} copies={copies}"
+             *             "share_command": "echo printing {filename} on {printer_name} media_type={media_type} action_config_name={action_config_name} copies={copies}"
              *           },
              *           "trigger": {
              *             "gpio_trigger": {
@@ -1330,6 +1454,7 @@ export interface components {
              *           "name": "Printing copies",
              *           "processing": {
              *             "ask_user_for_parameter_input": true,
+             *             "check_if_printer_is_idle": false,
              *             "max_shares": 0,
              *             "parameters": [
              *               {
@@ -1344,8 +1469,9 @@ export interface components {
              *             "parameters_dialog_action_icon": "print",
              *             "parameters_dialog_action_label": "GO",
              *             "parameters_dialog_caption": "How many copies?",
+             *             "printer_name": "PDF",
              *             "share_blocked_time": 3,
-             *             "share_command": "echo {filename} media_type={media_type} action_config_name={action_config_name} copies={copies}"
+             *             "share_command": "echo printing {filename} on {printer_name} media_type={media_type} action_config_name={action_config_name} copies={copies}"
              *           },
              *           "trigger": {
              *             "gpio_trigger": {
@@ -1369,6 +1495,7 @@ export interface components {
              *           "name": "Mailing action",
              *           "processing": {
              *             "ask_user_for_parameter_input": true,
+             *             "check_if_printer_is_idle": false,
              *             "max_shares": 0,
              *             "parameters": [
              *               {
@@ -1383,6 +1510,7 @@ export interface components {
              *             "parameters_dialog_action_icon": "mail",
              *             "parameters_dialog_action_label": "Send",
              *             "parameters_dialog_caption": "E-Mail your image...",
+             *             "printer_name": "PDF",
              *             "share_blocked_time": 3,
              *             "share_command": "echo {filename} media_type={media_type} action_config_name={action_config_name} to mail {mail}"
              *           },
@@ -1407,23 +1535,6 @@ export interface components {
              *     }
              */
             share: components["schemas"]["GroupShare"];
-            /**
-             * @default {
-             *       "enabled": false,
-             *       "shareservice_url": "https://photobooth-app.org/extras/shareservice-landing/",
-             *       "shareservice_apikey": "changedefault!",
-             *       "enabled_custom": false,
-             *       "share_custom_qr_url": "http://michael-MINIPC-PN52:8000/download/#?url=http://michael-MINIPC-PN52:8000/media/full/{identifier}"
-             *     }
-             */
-            qrshare: components["schemas"]["GroupQrShare"];
-            /**
-             * @default {
-             *       "enabled": false,
-             *       "target_folder_name": "photobooth"
-             *     }
-             */
-            filetransfer: components["schemas"]["GroupFileTransfer"];
             /**
              * @default {
              *       "full_still_length": 1500,
@@ -1510,12 +1621,34 @@ export interface components {
             hardwareinputoutput: components["schemas"]["GroupHardwareInputOutput"];
             /**
              * @default {
-             *       "secret_key": "ThisIsTheDefaultSecret",
+             *       "secret_key": "ThisIsTheDefaultSecretWhichShouldBeLongerThan32Chars",
              *       "cmd_shutdown": "shutdown now",
              *       "cmd_reboot": "reboot"
              *     }
              */
             misc: components["schemas"]["GroupMisc"];
+            /**
+             * @default {
+             *       "enabled": false,
+             *       "payment_before_capture": true,
+             *       "sumup_api_key": "************",
+             *       "sumup_merchant_code": "",
+             *       "sumup_reader_id": "",
+             *       "payment_timeout_seconds": 60,
+             *       "error_retry_timeout_seconds": 30,
+             *       "currency": "EUR",
+             *       "terminal_position_hint": "right",
+             *       "extra_copies": {
+             *         "bulk_above_price_percent": 50,
+             *         "bulk_price_percent": 60,
+             *         "bulk_threshold": 5,
+             *         "decision_timeout_seconds": 20,
+             *         "enabled": true,
+             *         "price_percent": 80
+             *       }
+             *     }
+             */
+            payment: components["schemas"]["GroupPayment"];
         };
         /** Body_create_upload_file_api_admin_files_file_upload_post */
         Body_create_upload_file_api_admin_files_file_upload_post: {
@@ -1588,6 +1721,18 @@ export interface components {
              * @default default action
              */
             name: string;
+            /**
+             * Price
+             * @description Price for this action in the configured currency (e.g. 3.00 for 3 EUR). Set to 0 for free actions.
+             * @default 0
+             */
+            price: number;
+            /**
+             * Product Name
+             * @description Product/service name sent to the SumUp terminal (e.g. 'Fotobox - Einzelfoto'). If empty, the action name is used as fallback.
+             * @default
+             */
+            product_name: string;
             jobcontrol: components["schemas"]["MultiImageJobControl"];
             processing: components["schemas"]["CollageProcessing"];
             trigger: components["schemas"]["Trigger"];
@@ -1596,35 +1741,50 @@ export interface components {
         CollageMergeDefinition: {
             /**
              * Description
+             * @description A description just for you.
              * @default
              */
             description: string;
             /**
              * Pos X
+             * @description Position of the image's left edge in reference to the left edge of the canvas.
              * @default 50
              */
             pos_x: number;
             /**
              * Pos Y
+             * @description Position of the image's top edge in reference to the top edge of the canvas.
              * @default 50
              */
             pos_y: number;
             /**
+             * Pos Z
+             * @description Layer the image is mounted to. Higher numbered layers are stacked in front of lower layers. If a number is used multiple times, the sequence of capture is used.
+             * @default 0
+             */
+            pos_z: number;
+            /**
              * Width
+             * @description Width the image is fit to on the canvas. If the aspect ratio mismatches, the algorithm chooses to cover the width/height avoiding blank areas in favor to cut off some parts of the image.
              * @default 600
              */
             width: number;
             /**
              * Height
+             * @description Height the image is fit to on the canvas. If the aspect ratio mismatches, the algorithm chooses to cover the width/height avoiding blank areas in favor to cut off some parts of the image.
              * @default 600
              */
             height: number;
             /**
              * Rotate
+             * @description Rotate the image before merging. Positive numbers rotate counterclockwise, negative clockwise.
              * @default 0
              */
             rotate: number;
-            /** Predefined Image */
+            /**
+             * Predefined Image
+             * @description Use a predefined image instead of a capture from camera for static content.
+             */
             predefined_image?: string | null;
             /** @default original */
             image_filter: components["schemas"]["PluginFilters"];
@@ -1650,7 +1810,7 @@ export interface components {
              * Capture Fill Background Color
              * Format: color
              * @description Solid color used to fill background.
-             * @default blue
+             * @default #2d68c4
              */
             capture_fill_background_color: string;
             /**
@@ -1691,7 +1851,7 @@ export interface components {
              * Canvas Fill Background Color
              * Format: color
              * @description Solid color used to fill background.
-             * @default green
+             * @default #2e6f40
              */
             canvas_fill_background_color: string;
             /**
@@ -1742,6 +1902,64 @@ export interface components {
          * @enum {string}
          */
         DisplayEnum: "label" | "checkbox" | "toggle" | "spinner";
+        /**
+         * Extra copies configuration
+         * @description Configure pricing tiers for additional print copies after the initial print.
+         */
+        ExtraCopiesConfig: {
+            /**
+             * Enabled
+             * @description Offer additional copies after the first print.
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Price Percent
+             * @description Price for the 2nd copy as percentage of the action base price.
+             * @default 80
+             */
+            price_percent: number;
+            /**
+             * Bulk Price Percent
+             * @description Price per copy for copies 3 up to (excluding) the bulk threshold, as percentage of the action base price.
+             * @default 60
+             */
+            bulk_price_percent: number;
+            /**
+             * Bulk Threshold
+             * @description From this number of extra copies onward, the bulk_above price applies.
+             * @default 5
+             */
+            bulk_threshold: number;
+            /**
+             * Bulk Above Price Percent
+             * @description Price per copy from the bulk threshold onward, as percentage of the action base price.
+             * @default 50
+             */
+            bulk_above_price_percent: number;
+            /**
+             * Decision Timeout Seconds
+             * @description Seconds the extra copies overlay is shown before automatically returning to the start screen.
+             * @default 20
+             */
+            decision_timeout_seconds: number;
+        };
+        /** ExtraCopiesPriceRequest */
+        ExtraCopiesPriceRequest: {
+            /** Base Price */
+            base_price: number;
+            /** Num Copies */
+            num_copies: number;
+        };
+        /** ExtraCopiesPriceResponse */
+        ExtraCopiesPriceResponse: {
+            /** Total Price */
+            total_price: number;
+            /** Num Copies */
+            num_copies: number;
+            /** Base Price */
+            base_price: number;
+        };
         /** GenericStats */
         GenericStats: {
             /** Id */
@@ -1783,11 +2001,13 @@ export interface components {
              * @default [
              *       {
              *         "name": "default action",
+             *         "price": 0,
+             *         "product_name": "",
              *         "jobcontrol": {
              *           "countdown_capture": 2
              *         },
              *         "processing": {
-             *           "fill_background_color": "blue",
+             *           "fill_background_color": "#2d68c4",
              *           "fill_background_enable": false,
              *           "image_filter": "original",
              *           "img_background_enable": true,
@@ -1834,6 +2054,8 @@ export interface components {
              * @default [
              *       {
              *         "name": "default action",
+             *         "price": 0,
+             *         "product_name": "",
              *         "jobcontrol": {
              *           "approve_autoconfirm_timeout": 15,
              *           "ask_approval_each_capture": true,
@@ -1842,7 +2064,7 @@ export interface components {
              *           "show_individual_captures_in_gallery": true
              *         },
              *         "processing": {
-             *           "canvas_fill_background_color": "green",
+             *           "canvas_fill_background_color": "#2e6f40",
              *           "canvas_fill_background_enable": false,
              *           "canvas_height": 1280,
              *           "canvas_img_background_enable": false,
@@ -1872,6 +2094,7 @@ export interface components {
              *               "image_filter": "FilterPilgram2.earlybird",
              *               "pos_x": 160,
              *               "pos_y": 220,
+             *               "pos_z": 0,
              *               "rotate": 0,
              *               "width": 510
              *             },
@@ -1881,6 +2104,7 @@ export interface components {
              *               "image_filter": "original",
              *               "pos_x": 705,
              *               "pos_y": 66,
+             *               "pos_z": 0,
              *               "predefined_image": "userdata/demoassets/predefined_images/photobooth-collage-predefined-image.png",
              *               "rotate": 0,
              *               "width": 510
@@ -1891,6 +2115,7 @@ export interface components {
              *               "image_filter": "FilterPilgram2.reyes",
              *               "pos_x": 1245,
              *               "pos_y": 220,
+             *               "pos_z": 0,
              *               "rotate": 0,
              *               "width": 510
              *             }
@@ -1922,6 +2147,8 @@ export interface components {
              * @default [
              *       {
              *         "name": "default action",
+             *         "price": 0,
+             *         "product_name": "",
              *         "jobcontrol": {
              *           "approve_autoconfirm_timeout": 15,
              *           "ask_approval_each_capture": false,
@@ -1982,6 +2209,8 @@ export interface components {
              * @default [
              *       {
              *         "name": "default action",
+             *         "price": 0,
+             *         "product_name": "",
              *         "jobcontrol": {
              *           "countdown_capture": 2
              *         },
@@ -2017,6 +2246,8 @@ export interface components {
              * @default [
              *       {
              *         "name": "default action",
+             *         "price": 0,
+             *         "product_name": "",
              *         "jobcontrol": {
              *           "countdown_capture": 2,
              *           "show_individual_captures_in_gallery": false
@@ -2194,13 +2425,13 @@ export interface components {
             LIVEVIEW_RESOLUTION_HEIGHT: number;
             /**
              * Framerate Still Mode
-             * @description Reduce the framerate to save cpu/gpu on device displaying the live preview
+             * @description Framerate of the camera when in still capture mode.
              * @default 10
              */
             framerate_still_mode: number;
             /**
              * Framerate Video Mode
-             * @description Reduce the framerate to save cpu/gpu on device displaying the live preview
+             * @description Framerate of the camera when in video mode or idle.
              * @default 25
              */
             framerate_video_mode: number;
@@ -2522,24 +2753,6 @@ export interface components {
             users_delete_to_recycle_dir: boolean;
         };
         /**
-         * USB File Transfer Service Config (deprecated since v8)
-         * @description Configuration for USB File Transfer Service.
-         */
-        GroupFileTransfer: {
-            /**
-             * Enabled
-             * @description (DEPRECATED in v8) Enable the automatic file transfer to USB service. Files are copied when the USB drive is inserted.
-             * @default false
-             */
-            enabled: boolean;
-            /**
-             * Target Folder Name
-             * @description (DEPRECATED in v8) Name of the top-level folder on the USB drive where files will be copied to.
-             * @default photobooth
-             */
-            target_folder_name: string;
-        };
-        /**
          * Hardware Input/Output Config
          * @description Configure hardware GPIO, keyboard and more. Find integration information in the documentation.
          */
@@ -2652,7 +2865,7 @@ export interface components {
             /**
              * Secret Key
              * @description Secret to encrypt authentication data. If changed, login authorization is invalidated.
-             * @default ThisIsTheDefaultSecret
+             * @default ThisIsTheDefaultSecretWhichShouldBeLongerThan32Chars
              */
             secret_key: string;
             /**
@@ -2669,40 +2882,77 @@ export interface components {
             cmd_reboot: string;
         };
         /**
-         * QR code share
-         * @description Settings about shareing media
+         * Payment Configuration
+         * @description Configure the SumUp contactless payment system for the photobooth.
          */
-        GroupQrShare: {
+        GroupPayment: {
             /**
              * Enabled
-             * @description (DEPRECATED in v8) Enable qr share service. To enable URL needs to be configured and dl.php script setup properly.
+             * @description Master toggle: enable the payment system. When disabled, the photobooth operates without any payment requirements.
              * @default false
              */
             enabled: boolean;
             /**
-             * Shareservice Url
-             * @description (DEPRECATED in v8) URL of php script that is used to serve files and share via QR code. The default is a landingpage with further instructions how to setup.
-             * @default https://photobooth-app.org/extras/shareservice-landing/
+             * Payment Before Capture
+             * @description If true (Variant A), payment is required before the photo is taken. If false (Variant B), payment is required when the user presses 'Print'.
+             * @default true
              */
-            shareservice_url: string;
+            payment_before_capture: boolean;
             /**
-             * Shareservice Apikey
-             * @description (DEPRECATED in v8) Key to secure the download php script. Set the key in dl.php script to same value. Only if correct key is provided the shareservice works properly.
-             * @default changedefault!
+             * Sumup Api Key
+             * Format: password
+             * @description SumUp API key (starts with sk_live_... or sk_test_... for sandbox).
+             * @default
              */
-            shareservice_apikey: string;
+            sumup_api_key: string;
             /**
-             * Enabled Custom
-             * @description Enable qr share service. To enable URL needs to be configured and dl.php script setup properly.
-             * @default false
+             * Sumup Merchant Code
+             * @description SumUp merchant code identifying your account.
+             * @default
              */
-            enabled_custom: boolean;
+            sumup_merchant_code: string;
             /**
-             * Share Custom Qr Url
-             * @description URL displayed as QR code to image for download. Need you to sync the files on your own or allow the user to access via hotspot. {identifier} is replaced by the actual item's id, {filename} is replaced by the actual filename on the photobooth-data, in QR code.
-             * @default http://michael-MINIPC-PN52:8000/download/#?url=http://michael-MINIPC-PN52:8000/media/full/{identifier}
+             * Sumup Reader Id
+             * @description ID of the paired SumUp Solo card reader.
+             * @default
              */
-            share_custom_qr_url: string;
+            sumup_reader_id: string;
+            /**
+             * Payment Timeout Seconds
+             * @description Maximum time in seconds to wait for a payment to complete at the terminal.
+             * @default 60
+             */
+            payment_timeout_seconds: number;
+            /**
+             * Error Retry Timeout Seconds
+             * @description Seconds the error overlay is shown before automatically returning to the start screen.
+             * @default 30
+             */
+            error_retry_timeout_seconds: number;
+            /**
+             * Currency
+             * @description ISO 4217 currency code (e.g. EUR, USD, GBP).
+             * @default EUR
+             */
+            currency: string;
+            /**
+             * Terminal Position Hint
+             * @description Position of the card terminal relative to the screen. Used to show a directional arrow in the payment overlay.
+             * @default right
+             * @enum {string}
+             */
+            terminal_position_hint: "left" | "right" | "top" | "bottom";
+            /**
+             * @default {
+             *       "enabled": true,
+             *       "price_percent": 80,
+             *       "bulk_price_percent": 60,
+             *       "bulk_threshold": 5,
+             *       "bulk_above_price_percent": 50,
+             *       "decision_timeout_seconds": 20
+             *     }
+             */
+            extra_copies: components["schemas"]["ExtraCopiesConfig"];
         };
         /**
          * Define Share and Print Actions
@@ -2724,6 +2974,7 @@ export interface components {
              *         "handles_images_only": true,
              *         "processing": {
              *           "ask_user_for_parameter_input": false,
+             *           "check_if_printer_is_idle": false,
              *           "max_shares": 0,
              *           "parameters": [
              *             {
@@ -2738,8 +2989,9 @@ export interface components {
              *           "parameters_dialog_action_icon": "print",
              *           "parameters_dialog_action_label": "GO",
              *           "parameters_dialog_caption": "Make your choice!",
+             *           "printer_name": "PDF",
              *           "share_blocked_time": 3,
-             *           "share_command": "echo {filename} media_type={media_type} action_config_name={action_config_name} copies={copies}"
+             *           "share_command": "echo printing {filename} on {printer_name} media_type={media_type} action_config_name={action_config_name} copies={copies}"
              *         },
              *         "trigger": {
              *           "gpio_trigger": {
@@ -2763,6 +3015,7 @@ export interface components {
              *         "handles_images_only": true,
              *         "processing": {
              *           "ask_user_for_parameter_input": true,
+             *           "check_if_printer_is_idle": false,
              *           "max_shares": 0,
              *           "parameters": [
              *             {
@@ -2777,8 +3030,9 @@ export interface components {
              *           "parameters_dialog_action_icon": "print",
              *           "parameters_dialog_action_label": "GO",
              *           "parameters_dialog_caption": "How many copies?",
+             *           "printer_name": "PDF",
              *           "share_blocked_time": 3,
-             *           "share_command": "echo {filename} media_type={media_type} action_config_name={action_config_name} copies={copies}"
+             *           "share_command": "echo printing {filename} on {printer_name} media_type={media_type} action_config_name={action_config_name} copies={copies}"
              *         },
              *         "trigger": {
              *           "gpio_trigger": {
@@ -2802,6 +3056,7 @@ export interface components {
              *         "handles_images_only": false,
              *         "processing": {
              *           "ask_user_for_parameter_input": true,
+             *           "check_if_printer_is_idle": false,
              *           "max_shares": 0,
              *           "parameters": [
              *             {
@@ -2816,6 +3071,7 @@ export interface components {
              *           "parameters_dialog_action_icon": "mail",
              *           "parameters_dialog_action_label": "Send",
              *           "parameters_dialog_caption": "E-Mail your image...",
+             *           "printer_name": "PDF",
              *           "share_blocked_time": 3,
              *           "share_command": "echo {filename} media_type={media_type} action_config_name={action_config_name} to mail {mail}"
              *         },
@@ -3132,6 +3388,18 @@ export interface components {
              * @default default action
              */
             name: string;
+            /**
+             * Price
+             * @description Price for this action in the configured currency (e.g. 3.00 for 3 EUR). Set to 0 for free actions.
+             * @default 0
+             */
+            price: number;
+            /**
+             * Product Name
+             * @description Product/service name sent to the SumUp terminal (e.g. 'Fotobox - Einzelfoto'). If empty, the action name is used as fallback.
+             * @default
+             */
+            product_name: string;
             jobcontrol: components["schemas"]["MulticameraJobControl"];
             processing: components["schemas"]["MulticameraProcessing"];
             trigger: components["schemas"]["Trigger"];
@@ -3179,6 +3447,47 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** PaymentInitiateRequest */
+        PaymentInitiateRequest: {
+            /** Action Type */
+            action_type: string;
+            /**
+             * Action Index
+             * @default 0
+             */
+            action_index: number;
+            /**
+             * Payment Type
+             * @default initial
+             * @enum {string}
+             */
+            payment_type: "initial" | "extra_copies";
+            /**
+             * Num Copies
+             * @default 1
+             */
+            num_copies: number;
+        };
+        /** PaymentInitiateResponse */
+        PaymentInitiateResponse: {
+            /** Started */
+            started: boolean;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /**
+             * Amount
+             * @default 0
+             */
+            amount: number;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+        };
         /**
          * PluginFilters
          * @enum {string}
@@ -3223,10 +3532,22 @@ export interface components {
         ShareProcessing: {
             /**
              * Share Command
-             * @description Command issued to share/print. Use {filename} as placeholder for the mediaitem to be shared/printed. Also available: {media_type}=[image,collage,video,animation] and {action_config_name} which is the action name defined in the config.
+             * @description Command issued to share/print. Use {filename} as placeholder for the mediaitem to be shared/printed. Also available: {printer_name}=given printer name below, {media_type}=[image,collage,video,animation] and {action_config_name} which is the action name defined in the config.
              * @default echo {filename}
              */
             share_command: string;
+            /**
+             * Printer Name
+             * @description When the command is to print to a real printer, you can set it's name here and it will be available as {printer_name} in the share command. Doing so allows to check if the printer is idle before a print.
+             * @default PDF
+             */
+            printer_name: string;
+            /**
+             * Check If Printer Is Idle
+             * @description Check if the printer is idle, which is an indicator for availablity. Otherwise the OS may state the printer is busy (actually printing or missing paper, ...). This way, prints can be stopped in the app to avoid flooding the print spooler.
+             * @default false
+             */
+            check_if_printer_is_idle: boolean;
             /**
              * Ask User For Parameter Input
              * @description If enabled, when the share button is activated, a dialog pops up to input below configured parameters.
@@ -3321,6 +3642,18 @@ export interface components {
              * @default default action
              */
             name: string;
+            /**
+             * Price
+             * @description Price for this action in the configured currency (e.g. 3.00 for 3 EUR). Set to 0 for free actions.
+             * @default 0
+             */
+            price: number;
+            /**
+             * Product Name
+             * @description Product/service name sent to the SumUp terminal (e.g. 'Fotobox - Einzelfoto'). If empty, the action name is used as fallback.
+             * @default
+             */
+            product_name: string;
             jobcontrol: components["schemas"]["SingleImageJobControl"];
             processing: components["schemas"]["SingleImageProcessing"];
             trigger: components["schemas"]["Trigger"];
@@ -3358,7 +3691,7 @@ export interface components {
              * Fill Background Color
              * Format: color
              * @description Solid color used to fill background.
-             * @default blue
+             * @default #2d68c4
              */
             fill_background_color: string;
             /**
@@ -3530,7 +3863,7 @@ export interface components {
             /**
              * Color
              * Format: color
-             * @default red
+             * @default #cd1c18
              */
             color: string;
         };
@@ -3634,6 +3967,10 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
         /**
          * Postprocess video captures
@@ -3646,6 +3983,18 @@ export interface components {
              * @default default action
              */
             name: string;
+            /**
+             * Price
+             * @description Price for this action in the configured currency (e.g. 3.00 for 3 EUR). Set to 0 for free actions.
+             * @default 0
+             */
+            price: number;
+            /**
+             * Product Name
+             * @description Product/service name sent to the SumUp terminal (e.g. 'Fotobox - Einzelfoto'). If empty, the action name is used as fallback.
+             * @default
+             */
+            product_name: string;
             jobcontrol: components["schemas"]["VideoJobControl"];
             processing: components["schemas"]["VideoProcessing"];
             trigger: components["schemas"]["Trigger"];
@@ -4029,6 +4378,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_payment_initiate_api_payment_initiate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentInitiateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentInitiateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_payment_cancel_api_payment_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    api_extra_copies_price_api_payment_extra_copies_price_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtraCopiesPriceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraCopiesPriceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -4789,6 +5224,26 @@ export interface operations {
             };
         };
     };
+    api_get_rclone_remotes_api_admin_enumerate_rclone_remotes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
     get_list_api_admin_files_list__dir__get: {
         parameters: {
             query?: never;
@@ -5324,6 +5779,26 @@ export interface operations {
         };
     };
     ui_private_css_private_css_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    index__get: {
         parameters: {
             query?: never;
             header?: never;
