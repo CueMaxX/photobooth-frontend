@@ -200,56 +200,74 @@ const onBtnAdminClick = () => {
     router.push('/admin')
   }
 }
+
 const invokeAction = async (action: string, config_index: number) => {
   const config = configurationStore.configuration as Record<string, unknown>
   const paymentConfig = (config?.payment ?? {}) as Record<string, unknown>
 
-  // Check if payment is required (Variant A: payment before capture)
-  if (paymentConfig?.enabled && paymentConfig?.payment_before_capture) {
-    // Get the action's price from config
-    const actionType = action.replace('actions/', '')
-    const actionList = configurationStore.configuration.actions[actionType as keyof typeof configurationStore.configuration.actions]
-    const actionConfig = actionList?.[config_index] as Record<string, unknown> | undefined
-    const price = (actionConfig?.price as number) || 0
+  // Get action config for price lookup
+  const actionType = action.replace('actions/', '')
+  const actionList = configurationStore.configuration.actions[actionType as keyof typeof configurationStore.configuration.actions]
+  const actionConfig = actionList?.[config_index] as Record<string, unknown> | undefined
+  const price = (actionConfig?.price as number) || 0
+  const productName = (actionConfig?.product_name as string) || ''
 
-    if (price > 0) {
-      // Store context for after payment succeeds
-      paymentStore.setPendingContext({
-        action: action,
-        configIndex: config_index,
-        paymentType: 'initial',
-        numCopies: 1,
+  // Always remember last action (Variant B needs this at print time)
+  if (paymentConfig?.enabled) {
+    paymentStore.setLastAction({
+      actionType: actionType,
+      actionIndex: config_index,
+      price: price,
+      productName: productName,
+    })
+  }
+
+  // Check if payment is required (Variant A: payment before capture)
+  if (paymentConfig?.enabled && paymentConfig?.payment_before_capture && price > 0) {
+    // Store context for after payment succeeds
+    paymentStore.setPendingContext({
+      action: action,
+      configIndex: config_index,
+      paymentType: 'initial',
+      numCopies: 1,
+    })
+
+    // Initiate payment
+    try {
+      const response = await _fetch('/api/payment/initiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action_type: actionType,
+          action_index: config_index,
+          payment_type: 'initial',
+          num_copies: 1,
+        }),
       })
 
-      // Initiate payment
-      try {
-        const response = await _fetch('/api/payment/initiate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action_type: actionType,
-            action_index: config_index,
-            payment_type: 'initial',
-            num_copies: 1,
-          }),
-        })
-
-        if (!response.ok) {
-          const err = await response.json()
-          console.error('Payment initiation failed:', err)
-          paymentStore.reset()
-        }
-      } catch (e) {
-        console.error('Payment initiation error:', e)
+      if (!response.ok) {
+        const err = await response.json()
+        console.error('Payment initiation failed:', err)
         paymentStore.reset()
       }
-
-      return // Don't trigger the action yet – wait for payment success
+    } catch (e) {
+      console.error('Payment initiation error:', e)
+      paymentStore.reset()
     }
+
+    return // Don't trigger the action yet – wait for payment success
   }
 
   // No payment required – proceed directly
   remoteProcedureCall(`/api/${action}/${config_index}`)
+}
+
+const onPaymentSuccess = () => {
+  const ctx = paymentStore.pendingContext
+  if (ctx) {
+    // Payment confirmed – now trigger the actual action
+    remoteProcedureCall(`/api/${ctx.action}/${ctx.configIndex}`)
+  }
 }
 
 const onPaymentSuccess = () => {
