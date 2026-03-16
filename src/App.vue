@@ -15,6 +15,7 @@ import { useI18n } from 'vue-i18n'
 import { ref, watch, computed, onBeforeMount } from 'vue'
 import { useMainStore } from 'src/stores/main-store'
 import { useStateStore } from 'src/stores/state-store'
+import { usePaymentStore } from 'src/stores/payment-store'
 import { useConfigurationStore } from 'stores/configuration-store'
 import { useMediacollectionStore } from 'src/stores/mediacollection-store'
 import ConnectionOverlay from './components/ConnectionOverlay.vue'
@@ -27,6 +28,7 @@ console.log('frontend build date', process.env.BUILD_DATE)
 
 const store = useMainStore()
 const stateStore = useStateStore()
+const paymentStore = usePaymentStore()
 const configurationStore = useConfigurationStore()
 const mediacollectionStore = useMediacollectionStore()
 const connected = ref(false)
@@ -142,6 +144,11 @@ const initSseClient = () => {
 
   eventSource.value?.addEventListener('IntervalInformationRecord', (evt) => {
     Object.assign(store.information_interval, JSON.parse(evt.data))
+  })
+  eventSource.value?.addEventListener('PaymentState', (evt) => {
+    const _paymentState = JSON.parse(evt.data)
+    console.log('PaymentState', _paymentState)
+    paymentStore.updateFromSse(_paymentState)
   })
 }
 </script>
