@@ -77,6 +77,8 @@
             >
             </PageShareParameters>
           </q-dialog>
+          <!-- Payment overlay for Variant B (payment before print) -->
+          <PaymentOverlay @payment-success="onPaymentSuccessVariantB" />
         </q-page>
       </q-page-container>
     </div>
@@ -90,6 +92,7 @@
 <script setup lang="ts">
 import { useConfigurationStore } from '../stores/configuration-store'
 import { useMediacollectionStore } from '../stores/mediacollection-store'
+import { usePaymentStore } from '../stores/payment-store'
 import { ref, onBeforeMount, computed, onMounted, watch } from 'vue'
 import { default as PageShareParameters } from '../components/mediaviewer/PageShareParameters.vue'
 import { default as PageToolbar } from '../components/mediaviewer/PageToolbar.vue'
@@ -99,6 +102,7 @@ import { default as DrawerFilter } from '../components/mediaviewer/DrawerFilter.
 import { default as PageQrCode } from '../components/mediaviewer/PageQrCode.vue'
 import { default as PageCarouselView } from '../components/mediaviewer/PageCarouselView.vue'
 import ItemNotAvailableError from '../components/ItemNotAvailableError.vue'
+import PaymentOverlay from '../components/PaymentOverlay.vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { type ShareSchema } from '../components/ShareTriggerButtons.vue'
@@ -111,6 +115,7 @@ const route = useRoute()
 const router = useRouter()
 const configurationStore = useConfigurationStore()
 const mediacollectionStore = useMediacollectionStore()
+const paymentStore = usePaymentStore()
 const selectedMediaitemId = ref('')
 const rightDrawerOpen = ref(false)
 const headercountdowntimer = ref(false) // likely not used here, move to newitempresenter and approval...
@@ -222,9 +227,56 @@ const doDeleteItem = (id: string) => {
   mediacollectionStore.deleteItem(id)
   router.back()
 }
-const doShareAction = (config_index: number) => {
+const doShareAction = async (config_index: number) => {
   console.log('doShareAction', selectedMediaitemId.value, config_index)
 
+  // Check if payment is required (Variant B: payment before print)
+  const config = configurationStore.configuration as Record<string, unknown>
+  const paymentConfig = (config?.payment ?? {}) as Record<string, unknown>
+
+  if (paymentConfig?.enabled && !paymentConfig?.payment_before_capture) {
+    const lastAction = paymentStore.lastAction
+    if (lastAction && lastAction.price > 0) {
+      // Payment required before printing – initiate payment
+      paymentStore.setPendingShare(selectedMediaitemId.value, config_index)
+      paymentStore.setPendingContext({
+        action: `actions/${lastAction.actionType}`,
+        configIndex: lastAction.actionIndex,
+        paymentType: 'initial',
+        numCopies: 1,
+      })
+
+      try {
+        const response = await _fetch('/api/payment/initiate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action_type: lastAction.actionType,
+            action_index: lastAction.actionIndex,
+            payment_type: 'initial',
+            num_copies: 1,
+          }),
+        })
+
+        if (!response.ok) {
+          const err = await response.json()
+          console.error('Payment initiation failed:', err)
+          paymentStore.reset()
+        }
+      } catch (e) {
+        console.error('Payment initiation error:', e)
+        paymentStore.reset()
+      }
+
+      return // Wait for payment success
+    }
+  }
+
+  // No payment required – proceed with share directly
+  proceedWithShare(config_index)
+}
+
+const proceedWithShare = (config_index: number) => {
   const askUserForInput = configurationStore.configuration.share.actions[config_index].processing.ask_user_for_parameter_input
   if (askUserForInput) {
     // advanced share, user input is requested, so show a dialog for the config_index that was already chosen by button click
@@ -233,6 +285,13 @@ const doShareAction = (config_index: number) => {
   } else {
     // there are no parameters from user required here -> go on and use default values without further questions
     remoteProcedureCall(`/api/share/actions/${selectedMediaitemId.value}/${config_index}`, 'POST')
+  }
+}
+
+const onPaymentSuccessVariantB = () => {
+  const shareConfigIndex = paymentStore.pendingShareConfigIndex
+  if (shareConfigIndex !== null) {
+    proceedWithShare(shareConfigIndex)
   }
 }
 const doShareActionWithParameters = async (config_index: number, input_data: unknown) => {
