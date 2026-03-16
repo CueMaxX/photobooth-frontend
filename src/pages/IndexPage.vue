@@ -50,6 +50,9 @@
       </div>
     </q-page-sticky>
 
+    <!-- Payment overlay (shown when payment is active) -->
+    <PaymentOverlay @payment-success="onPaymentSuccess" />
+
     <q-page-sticky position="top-left" class="q-ma-lg">
       <div v-if="stateStore.isStateIdle">
         <div class="q-gutter-md">
@@ -106,18 +109,21 @@
 import { useRouter } from 'vue-router'
 import { watchDebounced, refThrottled } from '@vueuse/core'
 import { computed, ref } from 'vue'
-import { remoteProcedureCall } from '../util/fetch_api.js'
+import { remoteProcedureCall, _fetch } from '../util/fetch_api.js'
 import { useStateStore } from '../stores/state-store'
 import { useConfigurationStore } from '../stores/configuration-store'
+import { usePaymentStore } from '../stores/payment-store'
 import CountdownTimer from '../components/CountdownTimer.vue'
 import type { TriggerSchema } from '../components/FrontpageTriggerButtons.vue'
 import { default as FrontpageTriggerButtons } from '../components/FrontpageTriggerButtons.vue'
 import { default as PreviewStream } from '../components/PreviewStream.vue'
+import PaymentOverlay from '../components/PaymentOverlay.vue'
 import _ from 'lodash'
 import MediaItemApprovalViewer from 'src/components/MediaItemApprovalViewer.vue'
 
 const stateStore = useStateStore()
 const configurationStore = useConfigurationStore()
+const paymentStore = usePaymentStore()
 const router = useRouter()
 const btnAdminClickCounter = ref(0)
 
@@ -194,8 +200,63 @@ const onBtnAdminClick = () => {
     router.push('/admin')
   }
 }
-const invokeAction = (action: string, config_index: number) => {
+const invokeAction = async (action: string, config_index: number) => {
+  const paymentConfig = configurationStore.configuration?.payment
+
+  // Check if payment is required (Variant A: payment before capture)
+  if (paymentConfig?.enabled && paymentConfig?.payment_before_capture) {
+    // Get the action's price from config
+    const actionType = action.replace('actions/', '')
+    const actionList = configurationStore.configuration.actions[actionType as keyof typeof configurationStore.configuration.actions]
+    const actionConfig = actionList?.[config_index]
+    const price = actionConfig?.price || 0
+
+    if (price > 0) {
+      // Store context for after payment succeeds
+      paymentStore.setPendingContext({
+        action: action,
+        configIndex: config_index,
+        paymentType: 'initial',
+        numCopies: 1,
+      })
+
+      // Initiate payment
+      try {
+        const response = await _fetch('/api/payment/initiate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action_type: actionType,
+            action_index: config_index,
+            payment_type: 'initial',
+            num_copies: 1,
+          }),
+        })
+
+        if (!response.ok) {
+          const err = await response.json()
+          console.error('Payment initiation failed:', err)
+          paymentStore.reset()
+        }
+      } catch (e) {
+        console.error('Payment initiation error:', e)
+        paymentStore.reset()
+      }
+
+      return // Don't trigger the action yet – wait for payment success
+    }
+  }
+
+  // No payment required – proceed directly
   remoteProcedureCall(`/api/${action}/${config_index}`)
+}
+
+const onPaymentSuccess = () => {
+  const ctx = paymentStore.pendingContext
+  if (ctx) {
+    // Payment confirmed – now trigger the actual action
+    remoteProcedureCall(`/api/${ctx.action}/${ctx.configIndex}`)
+  }
 }
 const stopRecordingVideo = () => {
   remoteProcedureCall('/api/processing/next')
