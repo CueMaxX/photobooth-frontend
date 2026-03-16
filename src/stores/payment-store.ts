@@ -13,6 +13,17 @@ export interface PendingPaymentContext {
   numCopies: number
 }
 
+export interface LastActionInfo {
+  /** Action type, e.g. "image", "collage" */
+  actionType: string
+  /** Action config index */
+  actionIndex: number
+  /** Price of this action */
+  price: number
+  /** Product name for payment terminal */
+  productName: string
+}
+
 export const usePaymentStore = defineStore('payment-store', {
   state: () => ({
     state: 'idle' as PaymentState,
@@ -26,6 +37,13 @@ export const usePaymentStore = defineStore('payment-store', {
 
     /** Context about what to do after payment succeeds */
     pendingContext: null as PendingPaymentContext | null,
+
+    /** Info about the last triggered action (used by Variant B to know the price at print time) */
+    lastAction: null as LastActionInfo | null,
+
+    /** The share config_index and mediaitem_id to call after Variant B payment succeeds */
+    pendingShareConfigIndex: null as number | null,
+    pendingShareMediaitemId: null as string | null,
   }),
   actions: {
     /** Called when SSE PaymentState event is received */
@@ -54,6 +72,17 @@ export const usePaymentStore = defineStore('payment-store', {
       this.pendingContext = context
     },
 
+    /** Remember the last triggered action (so Variant B knows the price at print time) */
+    setLastAction(info: LastActionInfo) {
+      this.lastAction = info
+    },
+
+    /** Store which share action to execute after Variant B payment succeeds */
+    setPendingShare(mediaitemId: string, configIndex: number) {
+      this.pendingShareMediaitemId = mediaitemId
+      this.pendingShareConfigIndex = configIndex
+    },
+
     /** Reset everything back to idle */
     reset() {
       this.state = 'idle'
@@ -65,6 +94,9 @@ export const usePaymentStore = defineStore('payment-store', {
       this.checkoutId = ''
       this.transactionId = ''
       this.pendingContext = null
+      this.pendingShareConfigIndex = null
+      this.pendingShareMediaitemId = null
+      // Note: lastAction is NOT reset here – it persists across payment cycles
     },
   },
   getters: {
