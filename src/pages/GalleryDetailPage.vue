@@ -77,8 +77,15 @@
             >
             </PageShareParameters>
           </q-dialog>
-          <!-- Payment overlay for Variant B (payment before print) -->
-          <PaymentOverlay @payment-success="onPaymentSuccessVariantB" />
+          <!-- Payment overlay for Variant B (payment before print) and extra copies -->
+          <PaymentOverlay @payment-success="onPaymentSuccess" />
+
+          <!-- Extra copies overlay (shown after successful print) -->
+          <ExtraCopiesOverlay
+            :visible="showExtraCopiesOverlay"
+            @dismiss="onExtraCopiesDismiss"
+            @pay-and-print="onExtraCopiesPayAndPrint"
+          />
         </q-page>
       </q-page-container>
     </div>
@@ -103,6 +110,7 @@ import { default as PageQrCode } from '../components/mediaviewer/PageQrCode.vue'
 import { default as PageCarouselView } from '../components/mediaviewer/PageCarouselView.vue'
 import ItemNotAvailableError from '../components/ItemNotAvailableError.vue'
 import PaymentOverlay from '../components/PaymentOverlay.vue'
+import ExtraCopiesOverlay from '../components/ExtraCopiesOverlay.vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { type ShareSchema } from '../components/ShareTriggerButtons.vue'
@@ -123,6 +131,7 @@ const displayIndeterminateProgressbar = ref(false)
 const showDialogShareActionWithParameters = ref(false)
 const shareActionWithParametersConfigIndex = ref(0)
 const available_filter = ref([])
+const showExtraCopiesOverlay = ref(false)
 const qrShareUrls = ref([])
 const props = defineProps<{
   startTimer: boolean
@@ -273,27 +282,111 @@ const doShareAction = async (config_index: number) => {
   }
 
   // No payment required – proceed with share directly
-  proceedWithShare(config_index)
+  await proceedWithShare(config_index)
 }
 
-const proceedWithShare = (config_index: number) => {
+const proceedWithShare = async (config_index: number) => {
   const askUserForInput = configurationStore.configuration.share.actions[config_index].processing.ask_user_for_parameter_input
   if (askUserForInput) {
-    // advanced share, user input is requested, so show a dialog for the config_index that was already chosen by button click
     shareActionWithParametersConfigIndex.value = config_index
     showDialogShareActionWithParameters.value = true
   } else {
-    // there are no parameters from user required here -> go on and use default values without further questions
-    remoteProcedureCall(`/api/share/actions/${selectedMediaitemId.value}/${config_index}`, 'POST')
+    try {
+      const response = await _fetch(`/api/share/actions/${selectedMediaitemId.value}/${config_index}`, { method: 'POST' })
+      if (response.ok) {
+        maybeShowExtraCopies(config_index)
+      }
+    } catch (e) {
+      console.error('Share failed:', e)
+    }
   }
 }
 
-const onPaymentSuccessVariantB = () => {
+const proceedWithShareCopies = async (config_index: number, copies: number) => {
+  // Send share request with copies parameter
+  try {
+    const response = await _fetch(`/api/share/actions/${selectedMediaitemId.value}/${config_index}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ copies: String(copies) }),
+    })
+    if (response.ok) {
+      // After extra copies print, offer again
+      maybeShowExtraCopies(config_index)
+    }
+  } catch (e) {
+    console.error('Share copies failed:', e)
+  }
+}
+
+const maybeShowExtraCopies = (config_index: number) => {
+  const config = configurationStore.configuration as Record<string, unknown>
+  const paymentConfig = (config?.payment ?? {}) as Record<string, unknown>
+  const extraCopies = (paymentConfig?.extra_copies ?? {}) as Record<string, unknown>
+
+  if (paymentConfig?.enabled && extraCopies?.enabled && paymentStore.lastAction && paymentStore.lastAction.price > 0) {
+    // Remember which share config index to use for extra copies
+    paymentStore.setPendingShare(selectedMediaitemId.value, config_index)
+    showExtraCopiesOverlay.value = true
+  }
+}
+
+const onPaymentSuccess = () => {
   const shareConfigIndex = paymentStore.pendingShareConfigIndex
-  if (shareConfigIndex !== null) {
+  const pendingCtx = paymentStore.pendingContext
+
+  if (pendingCtx?.paymentType === 'extra_copies' && shareConfigIndex !== null) {
+    // Extra copies payment succeeded – print the copies
+    proceedWithShareCopies(shareConfigIndex, pendingCtx.numCopies)
+  } else if (shareConfigIndex !== null) {
+    // Variant B initial payment succeeded – proceed with first print
     proceedWithShare(shareConfigIndex)
   }
 }
+
+const onExtraCopiesDismiss = () => {
+  showExtraCopiesOverlay.value = false
+}
+
+const onExtraCopiesPayAndPrint = async (numCopies: number) => {
+  showExtraCopiesOverlay.value = false
+
+  const lastAction = paymentStore.lastAction
+  const shareConfigIndex = paymentStore.pendingShareConfigIndex
+  if (!lastAction || shareConfigIndex === null) return
+
+  // Set context for extra copies payment
+  paymentStore.setPendingContext({
+    action: `actions/${lastAction.actionType}`,
+    configIndex: lastAction.actionIndex,
+    paymentType: 'extra_copies',
+    numCopies: numCopies,
+  })
+
+  // Initiate extra copies payment
+  try {
+    const response = await _fetch('/api/payment/initiate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action_type: lastAction.actionType,
+        action_index: lastAction.actionIndex,
+        payment_type: 'extra_copies',
+        num_copies: numCopies,
+      }),
+    })
+
+    if (!response.ok) {
+      const err = await response.json()
+      console.error('Extra copies payment failed:', err)
+      paymentStore.reset()
+    }
+  } catch (e) {
+    console.error('Extra copies payment error:', e)
+    paymentStore.reset()
+  }
+}
+
 const doShareActionWithParameters = async (config_index: number, input_data: unknown) => {
   console.warn(selectedMediaitemId.value, config_index, input_data)
   console.log(JSON.stringify(input_data))
