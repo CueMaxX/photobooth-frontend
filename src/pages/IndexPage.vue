@@ -201,15 +201,16 @@ const onBtnAdminClick = () => {
   }
 }
 const invokeAction = async (action: string, config_index: number) => {
-  const paymentConfig = configurationStore.configuration?.payment
+  const config = configurationStore.configuration as Record<string, unknown>
+  const paymentConfig = (config?.payment ?? {}) as Record<string, unknown>
 
   // Check if payment is required (Variant A: payment before capture)
   if (paymentConfig?.enabled && paymentConfig?.payment_before_capture) {
     // Get the action's price from config
     const actionType = action.replace('actions/', '')
     const actionList = configurationStore.configuration.actions[actionType as keyof typeof configurationStore.configuration.actions]
-    const actionConfig = actionList?.[config_index]
-    const price = actionConfig?.price || 0
+    const actionConfig = actionList?.[config_index] as Record<string, unknown> | undefined
+    const price = (actionConfig?.price as number) || 0
 
     if (price > 0) {
       // Store context for after payment succeeds
