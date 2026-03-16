@@ -15,7 +15,7 @@
           </div>
 
           <div class="text-h4 text-white text-center text-weight-medium" style="max-width: 600px">
-            Bitte Karte oder Handy an das Terminal halten
+            {{ $t('payment_overlay_pending_title') }}
           </div>
 
           <div class="text-h3 text-white text-weight-bold q-mt-md">
@@ -34,26 +34,26 @@
             class="q-mt-xl"
             size="lg"
             icon="sym_o_close"
-            label="Abbrechen"
+            :label="$t('payment_overlay_btn_cancel')"
             @click="cancelPayment"
           />
         </div>
       </template>
 
-      <!-- SUCCESS STATE (Phase 5.3) -->
+      <!-- SUCCESS STATE -->
       <template v-else-if="paymentStore.isSuccess">
         <div class="payment-content column items-center q-gutter-md">
           <q-icon name="sym_o_check_circle" size="8em" color="positive" class="payment-success-pop" />
-          <div class="text-h4 text-white text-weight-medium">Zahlung erfolgreich!</div>
+          <div class="text-h4 text-white text-weight-medium">{{ $t('payment_overlay_success_title') }}</div>
         </div>
       </template>
 
-      <!-- ERROR / TIMEOUT STATE (Phase 5.2) -->
+      <!-- ERROR / TIMEOUT STATE -->
       <template v-else-if="paymentStore.isError">
         <div class="payment-content column items-center q-gutter-lg">
           <q-icon name="sym_o_error" size="6em" color="negative" />
 
-          <div class="text-h4 text-white text-center text-weight-medium">Zahlung fehlgeschlagen</div>
+          <div class="text-h4 text-white text-center text-weight-medium">{{ $t('payment_overlay_error_title') }}</div>
 
           <div v-if="paymentStore.errorMessage" class="text-body1 text-white text-center" style="opacity: 0.8; max-width: 500px">
             {{ paymentStore.errorMessage }}
@@ -66,7 +66,7 @@
               color="primary"
               size="lg"
               icon="sym_o_refresh"
-              label="Erneut versuchen"
+              :label="$t('payment_overlay_btn_retry')"
               @click="retryPayment"
             />
             <q-btn
@@ -76,14 +76,14 @@
               color="white"
               size="lg"
               icon="sym_o_close"
-              label="Abbrechen"
+              :label="$t('payment_overlay_btn_cancel')"
               @click="dismissPayment"
             />
           </div>
 
           <!-- Visible countdown timer -->
           <div class="text-body1 text-white q-mt-md" style="opacity: 0.6">
-            Automatischer Abbruch in {{ errorCountdown }}s
+            {{ $t('payment_overlay_error_auto_cancel', { seconds: errorCountdown }) }}
           </div>
         </div>
       </template>
@@ -92,7 +92,7 @@
       <template v-else-if="paymentStore.isCancelled">
         <div class="payment-content column items-center q-gutter-md">
           <q-icon name="sym_o_cancel" size="6em" color="warning" />
-          <div class="text-h5 text-white text-weight-medium">Zahlung abgebrochen</div>
+          <div class="text-h5 text-white text-weight-medium">{{ $t('payment_overlay_cancelled_title') }}</div>
         </div>
       </template>
     </div>
@@ -103,7 +103,7 @@
 import { computed, watch, ref, onUnmounted } from 'vue'
 import { usePaymentStore } from '../stores/payment-store'
 import { useConfigurationStore } from '../stores/configuration-store'
-import { _fetch, remoteProcedureCall } from '../util/fetch_api'
+import { _fetch } from '../util/fetch_api'
 
 const paymentStore = usePaymentStore()
 const configurationStore = useConfigurationStore()
@@ -114,7 +114,9 @@ const emit = defineEmits<{
 
 // --- Arrow direction based on terminal_position_hint ---
 const arrowIcon = computed(() => {
-  const hint = configurationStore.configuration?.payment?.terminal_position_hint || 'right'
+  const config = configurationStore.configuration as Record<string, unknown>
+  const payment = (config?.payment ?? {}) as Record<string, unknown>
+  const hint = (payment?.terminal_position_hint as string) || 'right'
   const map: Record<string, string> = {
     left: 'sym_o_arrow_back',
     right: 'sym_o_arrow_forward',
@@ -129,7 +131,9 @@ const errorCountdown = ref(0)
 let errorTimerInterval: ReturnType<typeof setInterval> | null = null
 
 function startErrorTimer() {
-  const timeout = configurationStore.configuration?.payment?.error_retry_timeout_seconds || 30
+  const config = configurationStore.configuration as Record<string, unknown>
+  const payment = (config?.payment ?? {}) as Record<string, unknown>
+  const timeout = (payment?.error_retry_timeout_seconds as number) || 30
   errorCountdown.value = timeout
 
   errorTimerInterval = setInterval(() => {
@@ -151,7 +155,7 @@ function clearErrorTimer() {
 // --- Watch state transitions ---
 watch(
   () => paymentStore.state,
-  (newState, oldState) => {
+  (newState) => {
     // Start error countdown when entering error/timeout state
     if (newState === 'error' || newState === 'timeout') {
       startErrorTimer()
@@ -249,22 +253,6 @@ function dismissPayment() {
   }
   50% {
     transform: translateX(20px);
-  }
-}
-
-// Adjust bounce direction for vertical arrows
-.payment-overlay :deep(.payment-arrow-bounce[class*='upward']),
-.payment-overlay :deep(.payment-arrow-bounce[class*='downward']) {
-  animation: bounceArrowVertical 1.5s ease-in-out infinite;
-}
-
-@keyframes bounceArrowVertical {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-20px);
   }
 }
 
